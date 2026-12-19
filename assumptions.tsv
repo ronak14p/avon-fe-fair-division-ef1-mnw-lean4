@@ -1,0 +1,19 @@
+id	domain	assumption or convention	conclusion or boundary	Lean declarations
+A01	model	Finite nonempty agents and finite goods with real additive item values	Each available good has exactly one owner and empty bundles are legal	Valid; val; u; Valid.sum
+A02	envy	Nonnegative marginal values and ordered pairs	EF implies positive-deletion EFX implies EF1	EF.toEFX; EFX.toEF1
+A03	proportionality	Complete ownership of the comparison set	EF implies PROP and EF1 implies PROP1 for nonnegative values	EF.toPROP; EF1.toPROP1
+A04	separation	Two agents, three goods, positive identical values	Strict implications witnessed separately	split_valid; strict_ef; strict_efx
+A05	draft	Every turn takes a favorite remaining good and ties are free	EF1 and earlier agents have no envy of later agents	Draft.guarantee
+A06	aggregation	Rank permutations with one occurrence of every rank per agent across runs	Total own utility across runs dominates the agent's total value	draft_family; draft_price
+A07	envy graph	Only sources receive fresh goods and nonfixed agents strictly improve on rotations	Existence of finite legal EF1 trace, no runtime guarantee	Eliminate.guarantee; elimination_exists
+A08	Nash selection	Maximize positive-support size then product over supported agents	Every maximizer is EF1 and PO, even with zero entries	mnw_exists; caragiannis
+A09	binary	Each marginal is zero or one	EFX and PO iff the count gap is at most one and every approved item is assigned to an approver	binary_characterization; binary_opt; binary_exists
+A10	zero deletion	EFX0 permits deletion of any good, including disapproved goods	Binary characterization additionally requires all goods in strictly envied targets be approved by observer	binary_zero
+A11	price	Positive entries, n at least one, nonempty goods for ratios, no equal-total normalization	Compare with all feasible benchmarks using cross multiplication	Wins; PriceOK
+A12	cap	R at least one and each value within R times any other in its column	Best EF1 price nR/(R+n-1), uncapped n	spread_total; price_exact; unscaled_exact
+A13	complete EFX	Positive entries and either two agents, at most n+1 goods, or a partition satisfying all labelings	Best EFX price nR/(R+n-1), uncapped n, over this union only	Covered; covered_average; price_exact; unscaled_exact
+A14	common partition	Nonnegative row scales times common nonnegative weights	Least-load assignment gives a partition satisfying every labeling	ray_consensus; consensus_average
+A15	Nash price	n at least two, positive entries, cap R at least one	Best Nash price R, unbounded without cap	nash_exact; mnw_sharp
+A16	strong price	n at least two, positive entries, compare existing outcomes	Strong EF1, EFX and Nash prices R, unbounded without cap	spread_bound; strong_lower
+A17	edge cases	One agent has no choice of final allocation, zero optimum excluded from ratios	One-agent price one, inequalities allow empty markets	Valid; Wins
+A18	verification	Python uses finite grids, seeded profiles and exact fractions	Checks do not imply theorems for larger markets	Independent executable checks only

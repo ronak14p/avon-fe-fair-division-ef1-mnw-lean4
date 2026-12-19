@@ -1,0 +1,677 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,left=1.16in,right=1.16in,top=.98in,bottom=.96in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor,fancyhdr,tikz,pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={The welfare cost of fair division under bounded dispersion},
+pdfsubject={Complete allocations of indivisible goods and verified price bounds}}
+\definecolor{ink}{HTML}{1A3242}
+\definecolor{sea}{HTML}{006D69}
+\definecolor{wine}{HTML}{AC4226}
+\definecolor{slate}{HTML}{485D6D}
+\definecolor{mist}{HTML}{E4F1EF}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{slate}FAIR DIVISION}
+\fancyhead[R]{\small\sffamily\color{slate}Indivisibilities and welfare}
+\fancyfoot[R]{\small\sffamily\color{sea}\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\setlength{\parindent}{1.15em}
+\setlength{\parskip}{3pt}
+\setlength{\abovedisplayskip}{7pt}
+\setlength{\belowdisplayskip}{7pt}
+\linespread{1.17}
+\raggedbottom
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newcommand{\partpage}[1]{\clearpage\section[#1]{\color{ink}#1}}
+\newcommand{\topic}[1]{\par\medskip\noindent{\color{sea}\bfseries #1}\quad}
+\newcommand{\formal}[1]{\par\medskip\noindent{\footnotesize\color{slate}\sffamily LEAN\enspace\texttt{#1}}\par}
+\newcommand{\figtext}[2]{\par\noindent{\small\color{slate}\textbf{Figure #1.} #2}\par}
+\newcommand{\opt}{\mathrm{OPT}}
+\newcommand{\EF}{\mathrm{EF}}
+\newcommand{\EFX}{\mathrm{EFX}}
+\newcommand{\EFi}{\mathrm{EF1}}
+\newcommand{\mnw}{\mathrm{MNW}}
+\newcommand{\price}{\mathcal P}
+\newcommand{\cov}{\mathcal D}
+\begin{document}
+\thispagestyle{empty}
+\noindent{\sffamily\color{sea}FORMAL ECONOMICS\hfill DISCRETE ALLOCATION}\par
+\vspace{8pt}\hrule height .7pt\vspace{22pt}
+\noindent{\Huge\bfseries\color{ink}The welfare cost of fair division\\[4pt]under bounded dispersion}\par
+\vspace{10pt}
+\noindent{\large\color{slate}Complete allocations, Nash products and certified sharp bounds}\par
+\vspace{15pt}
+\noindent\textbf{Abstract}\quad
+How much utilitarian welfare must a planner give up to limit envy when
+agents value the same good differently? Suppose the highest value for
+each good is at most $R$ times the lowest. For $n$ agents with positive
+additive utilities, the exact price of envy-freeness up to one good
+is $nR/(R+n-1)$. The same price holds for envy-freeness up to any good
+on a domain including every two-agent instance, every instance with
+at most $n+1$ goods and every instance admitting a common fair partition.
+For $n\ge2$, the price of maximum Nash welfare is $R$, even if the
+planner selects the maximizer with highest total utility. Removing the cap gives
+prices $n$, $n$ on the specified domain, and infinity, respectively.
+We prove the thresholds in Lean and check finite instances independently
+using exact arithmetic.
+
+\topic{The distinction that drives the result}
+A planner who can choose among fair allocations can reward agents
+with higher marginal values. A product objective can force the opposite
+choice. Both effects appear in economies with exactly one good per
+agent on average. Thus neither requires a large market or a scarcity
+of goods relative to agents.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.23}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Selection rule, $n\ge2$ & Cap $R\ge1$ & No cap\\
+\midrule
+Best EF1 & $nR/(R+n-1)$ & $n$\\
+Best EFX on $\cov$ & $nR/(R+n-1)$ & $n$\\
+Best Nash maximizer & $R$ & $\infty$\\
+Worst EF1, EFX or Nash maximizer & $R$ & $\infty$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent{\small\color{slate}Prices are worst-case ratios of optimal to selected welfare.
+The last row ranges over existing outcomes. The EFX existence and
+best-selection guarantees have the explicit scope in Section~7.}
+
+\topic{Scope of the contribution}
+The uncapped EF1 constant is known \cite{bu}. Our contribution is the
+joint dependence on agent count and dispersion, the separation from
+Nash selection, and a machine-checked derivation linking the welfare
+bounds to complete fair allocations. We make no general EFX existence
+claim.
+
+\partpage{Preferences, feasibility and the envy hierarchy}
+
+Let $N$ contain $n\ge1$ agents and $M$ contain $m$ goods. Agent $i$
+values $S\subseteq M$ at $v_i(S)=\sum_{g\in S}v_{ig}$ with
+$v_{ig}\ge0$. An allocation of $S$ consists of bundles $A_i\subseteq S$
+such that every $g\in S$ has exactly one owner. Final allocations
+use $S=M$. Write $u_i=v_i(A_i)$ and $W(A)=\sum_i u_i$.
+Pareto optimality (PO) means every feasible weak improvement of all
+utilities preserves every utility. Comparisons always use the same $S$.
+
+\topic{Envy tests}
+Following the envy criterion associated with Foley \cite{foley}, EF
+requires $u_i\ge v_i(A_j)$ for all ordered pairs. For EF1, either this
+comparison holds or deleting some $g\in A_j$ makes it hold. For EFX
+we require
+\[
+             v_i(A_j)-v_{ig}\le u_i
+       \qquad\text{for every } g\in A_j \text{ with }v_{ig}>0.
+\]
+The variant $\EFX_0$ tests every good, including those worth zero to
+the observer. These conventions agree under strictly positive values.
+Lipton et al.\ \cite{lipton} give the envy-graph construction.
+Budish \cite{budish} develops the one-good relaxation in assignment.
+We use the positive-good EFX convention of Caragiannis et al.\ \cite{ck}.
+
+\begin{prop}
+For nonnegative additive goods, $\EF\Rightarrow\EFX\Rightarrow\EFi$.
+Both implications are strict even with positive identical valuations.
+\end{prop}
+\begin{proof}
+Deletion cannot make an unenvied bundle more attractive. If envy is
+strict, at least one good in the other bundle has positive value, so
+EFX provides a witness. Divide three goods as $\{a\}\mid\{b,c\}$.
+With values $(1,1,1)$ the first agent envies but either deletion works.
+With $(1,1,2)$ deleting $c$ works and deleting $b$ fails. The second
+agent has no envy in either profile.
+\end{proof}
+
+\topic{Proportionality}
+PROP requires $nu_i\ge v_i(S)$. PROP1 allows adding one outside
+good to the agent's own bundle for this test. Summing EF across $j$
+gives PROP by unique ownership. For EF1 choose the most valuable
+outside good $x$ as judged by $i$. Every compared bundle is worth at
+most $u_i+v_{ix}$, since any deletion witness for $j\ne i$ lies outside
+$A_i$. Summing gives PROP1. When no outside good exists, $i$ already
+holds $S$ and the weak condition suffices. No hypothetical deletion
+or addition changes the implemented allocation.
+
+\formal{EF.toEFX, EFX.toEF1, strict\_ef, strict\_efx, EF.toPROP, EF1.toPROP1}
+
+\partpage{Cyclic drafts as a welfare certificate}
+
+Fix a priority order. The first agent takes a favorite remaining good,
+moves to the end, and the procedure repeats until the pool is empty.
+Ties may be broken separately at each pick. The output is EF1, and an
+earlier agent in the initial order never envies a later agent.
+
+\begin{proof}
+Induct on the pool size. Restore the first pick $g$ of agent $a$ to
+the solution of the smaller draft. In that draft $a$ was last, so no
+other agent envied $a$. Deleting $g$ therefore resolves any new envy.
+For $a$'s comparisons, a deletion witness from the smaller draft is
+worth at most $v_{ag}$. Adding $g$ covers the deficit. All other
+relative priorities and all other comparisons are unchanged.
+\end{proof}
+
+\begin{lem}[Balanced priorities]\label{draft}
+Run $n$ drafts with every agent appearing once at every priority rank.
+There are resulting allocations $A^t$ satisfying
+\[
+                \sum_{t=1}^n v_i(A^t_i)\ \ge\ v_i(M)
+                \qquad (i\in N).
+\]
+In particular, one EF1 allocation has $nW(A)\ge\sum_i v_i(M)$.
+\end{lem}
+\begin{proof}
+At each chronological pick, every agent moves in exactly one run.
+With $k$ goods remaining, let $L_i$ consist of the $k$ least valuable
+goods for $i$ in the original market. The maximum in any pool of size
+$k$ is at least the maximum in $L_i$. Indeed, either the two sets are
+equal or the pool contains a good outside $L_i$. Charge the pick to
+the maximum in $L_i$ and remove that reference good. This compares
+different pools without requiring them to have common contents.
+The charges exhaust $v_i(M)$. Sum over agents and select the run of
+largest welfare.
+\end{proof}
+
+\begin{center}
+\begin{tikzpicture}[x=0.95cm,y=.46cm,font=\small\sffamily]
+\foreach \i in {0,1,2}{
+ \node[anchor=east,color=slate] at (-.7,-\i) {Run \i};
+ \foreach \j in {0,...,6}{
+  \pgfmathtruncatemacro{\a}{mod(\i+\j,3)}
+  \ifnum\a=0 \fill[mist,rounded corners=2pt] (\j-.41,-\i-.43) rectangle (\j+.41,-\i+.43);\fi
+  \node[color=ink] at (\j,-\i) {\a};}}
+\foreach \j in {0,...,6}{\pgfmathtruncatemacro{\k}{7-\j}
+ \node[color=sea] at (\j,1.2) {\k};}
+\node[anchor=east,color=sea] at (-.7,1.2) {Pool size};
+\end{tikzpicture}
+\end{center}
+\figtext{1}{Three cyclic starts. The shaded agent picks once in each column,
+so its seven reference values can be charged exactly once.}
+
+\noindent Randomized round-robin gives ex ante proportionality
+\cite{freeman}. The certificate here needs only cyclic starts. Its proof
+also tolerates repeating one column, a fact used for EFX below.
+\formal{Draft.guarantee, Bottom.compare, draft\_family, draft\_price}
+
+\partpage{Constructing a source by eliminating cycles}
+
+In the envy graph an edge $i\to j$ means $v_i(A_j)>u_i$. A source
+has no incoming edge. The following construction follows the idea of
+Lipton et al.\ \cite{lipton}. It accepts any order of incoming goods.
+Start with empty bundles. Whenever there is no source, rotate the
+bundles on a directed cycle so that each participant receives the
+bundle it envies. When a source exists, give it the next good.
+
+\begin{center}
+\begin{tikzpicture}[font=\small\sffamily,
+ agent/.style={draw=sea,fill=mist,circle,minimum size=9mm,inner sep=0pt},
+ edge/.style={->,thick,draw=wine,shorten >=2pt,shorten <=2pt}]
+\node[agent] (a) at (0,1.3) {$a$}; \node[agent] (b) at (2.2,1.3) {$b$};
+\node[agent] (c) at (1.1,-.3) {$c$};
+\draw[edge] (a)--(b); \draw[edge] (b)--(c); \draw[edge] (c)--(a);
+\draw[->,thick,slate] (3,.5)--(4.5,.5) node[midway,above] {rotate};
+\foreach \y/\x/\z in {1.4/a/b,.5/b/c,-.4/c/a}{
+\node[anchor=west,color=ink] at (5,\y) {Agent $\x$};
+\node[draw=sea,rounded corners=2pt,minimum width=12mm] at (7.4,\y) {$A_{\z}$};}
+\end{tikzpicture}
+\end{center}
+\figtext{2}{The three strict improvements use exactly the old bundles.
+The construction preserves the set of bundles available for comparison.}
+
+\begin{prop}
+For every finite set of nonnegative additive goods there is a finite
+execution ending in a complete EF1 allocation.
+\end{prop}
+\begin{proof}
+If no source exists, choose an envier $f(j)$ for each bundle $j$.
+Take a smallest nonempty set $T$ closed under $f$. Its image $f(T)$
+is nonempty and closed, so $f(T)=T$. Consequently $f$ restricts to a
+permutation, extended by the identity outside $T$. Its inverse maps
+agents to the bundles they will receive. Strict envy rules out fixed
+points on $T$.
+
+Every rotation preserves ownership and strictly increases welfare.
+With a fixed pool of assigned goods there are finitely many allocations,
+so rotations cannot continue forever. EF1 persists because every own
+utility weakly increases and each target bundle already had a valid
+comparison. Giving a fresh good to a source preserves EF1 as well.
+Deleting that good restores an unenvied target, and the recipient's
+own utility cannot fall. Induction over the goods completes the proof.
+\end{proof}
+
+\topic{What is constructive here}
+The Lean relation records each legal gift and rotation. Existence uses
+a maximum-welfare reachable trace at each pool size to certify finite
+progress. This is a proof of an algorithm with finite choices. The
+executable verifier follows predecessor pointers to find cycles directly.
+Neither argument assumes a source is always present before rotation.
+
+\formal{cycle\_of\_no\_source, Rotation.gain, Eliminate.guarantee, elimination\_exists}
+
+\partpage{Nash welfare with zero utilities}
+
+Write $P(A)=\{i:u_i>0\}$. A maximum Nash welfare allocation
+lexicographically maximizes
+\[
+          \left(|P(A)|,\ \prod_{i\in P(A)}u_i\right),
+          \qquad \prod_{\varnothing}=1.
+\]
+A maximizer exists by two finite maximizations. If positive utility
+for all is feasible this is ordinary product maximization. With two
+goods, three agents and unit values, every full product vanishes.
+Giving both goods to one agent violates EF1. Positivity of item values
+alone therefore cannot justify selecting an arbitrary raw maximizer.
+
+\begin{thm}[Caragiannis et al.\ \cite{ck}]\label{nash}
+Every maximum Nash welfare allocation of nonnegative additive goods
+is EF1 and Pareto optimal.
+\end{thm}
+\begin{proof}
+A Pareto improvement preserves the positive support by inclusion.
+A strict enlargement contradicts the first objective. On equal support
+a strict utility gain strictly increases the product. This proves PO.
+In particular, if anyone values a good positively, its owner must do
+so too, since otherwise a transfer is a Pareto improvement.
+
+Fix distinct agents $i,j$ and put $X=u_i$, $Y=u_j$, $T=v_i(A_j)$.
+For $g\in A_j$ write $a_g=v_{ig}$ and $b_g=v_{jg}$. Transferring $g$
+to $i$ gives the local inequality
+\[
+ (X+a_g)(Y-b_g)\le XY,\qquad
+                 a_gY\le (X+a_g)b_g.                       \tag{1}
+\]
+Indeed a strict increase on the left makes both new factors positive.
+The support contains its old value, hence must coincide with it.
+Cancelling the positive product of the unaffected supported agents
+now contradicts optimality. No division by $X$ or $Y$ is involved.
+
+Suppose EF1 fails. Then $T>X$ and $T>X+a_g$ for every $g\in A_j$.
+There is an $x$ with $a_x>0$, so $b_x>0$ by PO. Summing (1) yields
+\[
+             TY\ \le\ \sum_{g\in A_j}(X+a_g)b_g
+                  \ <\ T\sum_{g\in A_j}b_g=TY .
+\]
+Strictness follows already from $x$. This contradiction gives EF1.
+\end{proof}
+
+\topic{Why use a sum?}
+The argument does not select a good by a ratio of two marginal
+utilities. The same proof covers empty supports and goods worthless
+to everyone. The transfer lemma produces a feasible allocation and
+verifies every unaffected coordinate before the algebra starts.
+
+\formal{mnw\_exists, MNW.compare, MNW.pareto, transfer, MNW.pair, caragiannis}
+
+\partpage{Binary preferences and two deletion conventions}
+
+Let $v_{ig}\in\{0,1\}$. Write $c_{ij}$ for the number of goods in
+$A_j$ approved by $i$, and $d_i=c_{ii}$. An assignment is efficient
+in the itemwise sense if every good approved by at least one agent
+is assigned to an approving agent. A universally disapproved good
+may go anywhere for this test.
+
+\begin{thm}[Binary characterization]\label{binary}
+An allocation is EFX and PO exactly when it is itemwise efficient and
+\[
+                         c_{ij}\le d_i+1\quad(i,j\in N).
+\]
+For $\EFX_0$ and PO one must additionally require that whenever
+$c_{ij}>d_i$, agent $i$ approves every good in $A_j$.
+\end{thm}
+\begin{proof}
+PO implies itemwise efficiency by the transfer argument. Conversely
+the greatest possible contribution of each good to welfare is its
+approval indicator for the union of all agents. An efficient assignment
+attains the sum of those indicators. A strict Pareto improvement would
+raise that sum, which is impossible.
+
+By EF1, any positive deficit is covered by a single value of at most
+one. Conversely under the count inequality, deletion of any positively
+valued good reduces the count by exactly one, establishing EFX.
+Deleting an unapproved good leaves the count unchanged. Such a
+deletion violates the stronger test precisely in a strictly envied
+bundle. This proves both equivalences.
+\end{proof}
+
+\topic{The zero test is consequential}
+Give agents 1 and 2 the first and second bundles respectively in
+the following example.
+\begin{center}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & $A_1=\{a\}$ & \multicolumn{3}{c}{$A_2=\{b,c,d\}$}\\
+\cmidrule(lr){2-2}\cmidrule(lr){3-5}
+ & $a$ & $b$ & $c$ & $d$\\ \midrule
+Agent 1 & 1 & 1 & 1 & 0\\
+Agent 2 & 0 & 1 & 1 & 1\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent Welfare is four. Agent 1 has deficit one and deleting $d$
+does nothing. Thus the outcome is efficient and EFX but fails
+$\EFX_0$. The contrast is independent of waste.
+
+\topic{Existence and price}
+Theorem~\ref{nash} supplies PO and EF1, which imply the two conditions
+in Theorem~\ref{binary}. Every binary Nash maximizer therefore achieves
+optimal utilitarian welfare and EFX. The ordinary prices of EF1, EFX
+and MNW on binary profiles with positive optimum are all one. This
+uses the familiar binary equivalences in \cite{binary}.
+
+\formal{binary\_opt, binary\_characterization, binary\_zero, binary\_exists}
+
+\partpage{From dispersion to a welfare guarantee}
+
+For a nonempty selection set $F(v)$ define its ordinary price on
+a class of profiles $\mathcal V$ as
+\[
+ \price(F,\mathcal V)=\sup_{v\in\mathcal V}
+          \frac{\opt(v)}{\max_{A\in F(v)}W(A)},\qquad
+ \opt(v)=\sum_{g\in M}\max_i v_{ig}.
+\]
+The optimum assigns each good to a highest valuer. The strong price
+uses the minimum instead. We omit zero optima from ratios. Lean uses
+the equivalent inequalities against every feasible benchmark $B$,
+so empty markets cause no exception.
+
+\topic{Dispersion}
+Assume positive values and fix $R\ge1$. Require $v_{ig}\le Rv_{jg}$
+for every $i,j,g$. Goods can differ arbitrarily in size. The restriction
+compares agents within each good and places no normalization on row
+totals. Let $V=\sum_i v_i(M)$ and $\rho_n(R)=nR/(R+n-1)$.
+
+\begin{lem}[Accounting]\label{account}
+Every feasible $B$ satisfies $(R+n-1)W(B)\le RV$. Consequently
+$nW(A)\ge V$ implies $\opt\le\rho_n(R)W(A)$. Any two allocations
+also satisfy $W(B)\le R W(A)$.
+\end{lem}
+\begin{proof}
+If $i$ receives $g$ under $B$, its column contributes at least
+$v_{ig}+(n-1)v_{ig}/R$ to $V$. Sum over the unique owners.
+For the last statement compare the two owners of each good directly.
+\end{proof}
+
+\begin{thm}[Best fair selection]\label{price}
+For each $n\ge1$, the ordinary EF1 price on the positive domain is
+$\rho_n(R)$ under the cap and $n$ without it. Both statements hold
+for EFX on the domain $\cov$ defined in Section~7.
+\end{thm}
+\begin{proof}[Proof of the upper bounds]
+Apply Lemma~\ref{draft} and Lemma~\ref{account}. Without the cap use
+$W(B)\le V$. Section~7 produces the same total-value guarantee for
+EFX. Section~8 proves sharpness for both criteria.
+\end{proof}
+
+\topic{Interpretation}
+A cap of two with four agents gives price $8/5$, guaranteeing at least
+$5/8$ of optimal welfare. At fixed $R$, the retained share decomposes
+as $1/R+(1-1/R)/n$. The first term holds for any assignment. Careful
+selection recovers a fraction $1/n$ of the remaining gap.
+
+\formal{spread\_bound, spread\_total, ef1\_frontier, price\_exact, unscaled\_exact}
+
+\partpage{When complete EFX attains the same bound}
+
+Define $\cov$ as the union of three domains of positive profiles.
+A profile qualifies when $n=2$, $m\le n+1$, or there
+is a partition $(B_j)$ such that
+\[
+ v_i(B_j)-v_{ig}\le v_i(B_k)
+       \qquad\text{for every }i,j,k\text{ and }g\in B_j.      \tag{2}
+\]
+We call (2) a common EFX partition. Every labeling then passes EFX.
+
+\begin{prop}
+Every profile in $\cov$ has a complete EFX allocation with $nW(A)\ge V$.
+\end{prop}
+\begin{proof}
+\emph{Two agents.} Across all cuts and both possible cutters choose
+a cut and cutter $i$ minimizing $|v_i(B_1)-v_i(B_2)|$. Let the other
+agent choose a preferred side. The chooser's advantage is at least
+the cutter's absolute discrepancy by minimality. Hence the sum of
+own values is at least the sum of cross values, giving $2W\ge V$.
+If removing a positively valued good worth $x$ from the preferred
+side would leave the cutter envious, the discrepancy $d$ satisfies
+$0<x<d$. Moving it instead produces $|d-2x|<d$, a contradiction.
+This is a finite cut-and-choose argument related to \cite{li}.
+
+\emph{Few goods.} When $m\le n$ each draft bundle is empty or a
+singleton. When $m=n+1$, let the last agent take the final two goods.
+Only that pair can create envy after deletion. Every earlier agent
+selected a favorite while both were available, so values either
+remaining singleton at most as highly as its own good. Across cyclic
+starts the last position is repeated for the last two picks. In
+each column every agent still moves exactly once across runs, so the
+charging proof of Lemma~\ref{draft} applies.
+
+\emph{Common partition.} Rotate the labels through all $n$ cyclic
+shifts. Each agent sees every bundle as its own exactly once. Thus
+the sum of the $n$ welfares is exactly $V$. Select a largest one.
+\end{proof}
+
+\topic{A sufficient condition for (2)}
+If $v_{ig}=a_iw_g$ with positive scales and weights, process goods in
+decreasing weight, always assigning to a least-loaded bundle. Before
+its last addition each bundle had load at most every final load.
+Removing any member subtracts at least that last weight. This proves
+(2) simultaneously for all scales. The proof even permits zeroes.
+
+\noindent The domain restriction matters. A guarantee for partial EFX
+allocations \cite{bu} does not supply a complete assignment.
+\formal{two\_efx, small\_efx, extra\_good, ray\_consensus, covered\_average}
+
+\partpage{Sharpness with one good per agent}
+
+Suppose $m=n$ and all values are positive. An empty-handed agent
+strictly envies any bundle of size at least two after any one
+deletion. Thus EF1 implies that each bundle is a singleton. Indeed
+an empty bundle would require some other bundle to have at least
+two goods. Conversely, every singleton assignment passes even
+$\EFX_0$. This counting argument is independent of the sizes of the
+positive entries.
+
+\topic{An extremal economy}
+Give agent 1 value $R$ for every good and every other agent value
+one for every good. The optimum gives everything to agent 1 and
+has welfare $nR$. Every EF1 allocation has welfare $R+n-1$, including
+every EFX allocation. This attains the ratio $\rho_n(R)$ and proves
+the capped lower bound in Theorem~\ref{price}. The example belongs
+to $\cov$ twice over, by cardinality and proportional rows.
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=.92\linewidth,height=6.1cm,xmin=1,xmax=12,ymin=1,ymax=6,
+ xlabel={Dispersion cap $R$},ylabel={Price},
+ xtick={1,2,4,6,8,10,12},ytick={1,2,3,4,5,6},
+ tick label style={font=\small},label style={font=\small},
+ axis line style={slate},grid=major,grid style={black!9},
+ legend style={at={(.5,1.04)},anchor=south,draw=none,font=\small,fill=white},
+ legend columns=4]
+\addplot[sea,very thick,domain=1:12,samples=60]{2*x/(x+1)};
+\addlegendentry{$n=2$}
+\addplot[ink,very thick,domain=1:12,samples=60]{4*x/(x+3)};
+\addlegendentry{$n=4$}
+\addplot[wine,very thick,domain=1:12,samples=60]{8*x/(x+7)};
+\addlegendentry{$n=8$}
+\addplot[slate,dashed,thick,domain=1:6]{x};
+\addlegendentry{MNW}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+\figtext{3}{Solid curves give the exact best EF1 price and the best
+EFX price on $\cov$. The dashed line gives the Nash price, clipped
+at six. All curves start at one.}
+
+\topic{Removing the cap}
+For $1\le C<n$, set $R=1+Cn/(n-C)$. Then
+$nR>C(R+n-1)$, so no such $C$ is a uniform guarantee. This
+algebraic witness avoids an appeal to asymptotic notation. For
+$n=1$ the sole allocation is optimal. The flat example specializes
+the lower-bound construction in \cite{bu} to fixed dispersion.
+
+\formal{small\_bundles, singles, flat\_sharp, flat\_limit}
+
+\partpage{Why a Nash maximizer can lose more}
+
+\begin{thm}[Nash selection and strong prices]\label{strong}
+For $n\ge2$ the ordinary price of MNW and the strong prices of EF1,
+EFX and MNW are $R$ under the cap. All are unbounded without it.
+For one agent each price is one.
+\end{thm}
+\begin{proof}
+The upper bound follows from Lemma~\ref{account}, even with adversarial
+selection. For $R=1$ every allocation has the same welfare. Otherwise
+fix any proposed coefficient $1\le C<R$ and define
+\[
+                r=(C+R)/2,\qquad
+                t=\frac{r-C}{2CnR}.
+\]
+Use $n$ goods, one large and $n-1$ small. Values per good are
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+ & Large good & Each small good\\ \midrule
+Agent 1 & $r$ & $Rt$\\
+Each other agent & $1$ & $t$\\ \bottomrule
+\end{tabular}
+\end{center}
+All values are positive. The largest column ratio is $R$. Every Nash
+maximizer splits into singletons by Theorem~\ref{nash} and the counting
+argument. If agent 1 held the large good, swapping with any other
+agent would increase their product from $rt$ to $Rt$. Thus every
+maximizer gives the large good to a different agent. In particular,
+\[
+ W_{\mnw}=1+(R+n-2)t\le1+nRt,\qquad
+ C W_{\mnw}\le C+(r-C)/2<r\le\opt.
+\]
+Every such outcome is also EFX and EF1, giving the three strong
+lower bounds on instances admitting both criteria. Taking $R>C$
+for any finite candidate proves unboundedness. The one-agent case
+has no assignment choice.
+\end{proof}
+
+\topic{An exact example}
+For $n=3$, $R=4$ and $C=3$ we have $r=7/2$ and $t=1/144$.
+The optimum earns $7/2+8/144=32/9$. Every Nash maximizer earns
+$1+5/144=149/144$. The ratio is $512/149>3$. The best EFX
+assignment, in contrast, earns $7/2+2/144$ by giving the large
+good to agent 1.
+
+\topic{Economic mechanism}
+The product responds to relative advantage. Agent 1's advantage on
+a small good is larger in ratio terms, even though the absolute gain
+on the large good dominates the sum objective. Ties among maximizers
+cannot repair this loss.
+\formal{spike\_data, spike\_loss, mnw\_sharp, nash\_exact, strong\_lower}
+
+\partpage{Independent checks and proof boundaries}
+
+\topic{Formal inventory}
+The Lean development has 71 named theorems. It represents a bundle by
+a finite set, an allocation by a function, and feasibility by containment
+and unique ownership. The real-valued proofs use finite sums and
+products. In the threshold theorem, the stronger branch asks for EFX
+on $\cov$, the other for EF1 throughout. The assertion for a proposed
+coefficient $C$ is equivalent to $nR\le C(R+n-1)$. The Nash equivalence
+for $n\ge2$ and $C\ge1$ is $R\le C$. The formulas quantify over finite
+goods types rather than enumerating market sizes.
+
+The kernel dependency report queries each theorem separately. Its
+union comprises \texttt{propext}, \texttt{Classical.choice} and
+\texttt{Quot.sound}. Real comparison, finite maximization and witness
+selection are used in existence proofs. These proofs supply no running
+time bound for optimal fair allocation.
+
+\topic{A separate implementation}
+The verifier enumerates owner vectors in $\{1,\ldots,n\}^m$.
+It evaluates deletions by summing the remaining goods, tests Pareto
+dominance by comparing feasible utility vectors, and finds all Nash
+maximizers by lexicographic comparison. The main suite comprises the
+following complete grids and seeded profiles.
+
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Profile design & Profiles & Allocations\\ \midrule
+$2\times3$, entries in $\{0,1,2,3\}$ & 4,096 & 32,768\\
+$3\times3$, entries in $\{0,1\}$ & 512 & 13,824\\
+$3\times4$, entries in $\{1,3\}$ & 4,096 & 331,776\\
+Seeded $2\times7$, $3\times6$, $4\times5$ & 72 & 45,144\\ \midrule
+Total & 8,776 & 423,512\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent All 28,391 Nash maximizers in these markets passed EF1 and
+PO. Of 14,417 binary allocations, 5,112 passed EFX and failed
+$\EFX_0$. The verifier also checks the draft charges, simulates
+1,316 cycle rotations across 8,876 elimination runs and checks 140
+common-ray profiles. Separate rational suites enumerate all assignments
+on 12 flat and 36 asymmetric economies through five agents. These
+tests check implementations and conventions. They do not extrapolate
+finite evidence to an existence claim.
+
+\topic{Reproduction}
+The source distribution includes the pinned Lake manifest, a theorem
+audit, the executable checks and a tabular assumption ledger. The
+build hashes the outputs and source, excluding dependency caches.
+
+\partpage{Relation to prior results and limits}
+
+The welfare loss of fair allocations depends on the welfare scale and
+on the admissible set. Bei et al.\ \cite{bei} formalize ordinary and
+strong prices for indivisible goods. Barman et al.\ \cite{bbs} study
+scaled and unscaled valuations. Bu et al.\ \cite{bu} establish the
+exact uncapped EF1 price and study welfare with partial EFX.
+Li et al.\ \cite{li} give the exact unscaled EFX price for two agents.
+Our dispersion restriction does not equalize the agents' total values.
+Consequently the limits in $R$ do not give sharp results for row
+normalization.
+
+The EFX argument identifies three routes to the same aggregate welfare
+guarantee. The two-agent proof compares discrepancies across cuts.
+Few goods let the draft absorb a final extra pick. A common partition
+permits cyclic reassignment. None implies that a complete EFX allocation
+exists for arbitrary positive profiles outside their union. In
+particular, the universal strong-price inequality conditional on an
+outcome cannot be used to infer its existence. Determining the best
+complete EFX guarantee beyond this domain is a separate question.
+
+\begingroup\small
+\renewcommand{\refname}{\large\color{ink}References}
+\begin{thebibliography}{10}
+\setlength{\itemsep}{2pt}
+\bibitem{bbs} S. Barman, U. Bhaskar and N. Shah (2020).
+\href{https://www.cs.toronto.edu/~nisarg/papers/price-of-fairness.pdf}{Optimal bounds on the price of fairness for indivisible goods}.
+\emph{WINE}, 356--369.
+\bibitem{bei} X. Bei, X. Lu, P. Manurangsi and W. Suksompong (2021).
+\href{https://www.ijcai.org/proceedings/2019/0012.pdf}{The price of fairness for indivisible goods}.
+\emph{Theory of Computing Systems} 65, 1069--1093. Link to conference version.
+\bibitem{bu} X. Bu, Z. Li, S. Liu, J. Song and B. Tao (2022, revised).
+\href{https://arxiv.org/abs/2205.14296}{On the complexity of maximizing social welfare within fair allocations of indivisible goods}.
+arXiv:2205.14296, especially Theorems 7--8.
+\bibitem{budish} E. Budish (2011).
+\href{https://doi.org/10.1086/664613}{The combinatorial assignment problem: Approximate competitive equilibrium from equal incomes}.
+\emph{Journal of Political Economy} 119, 1061--1103.
+\bibitem{ck} I. Caragiannis, D. Kurokawa, H. Moulin, A. D. Procaccia, N. Shah and J. Wang (2019).
+The unreasonable fairness of maximum Nash welfare.
+\emph{ACM Transactions on Economics and Computation} 7(3), Article 12.
+\bibitem{foley} D. K. Foley (1967). Resource allocation and the public sector.
+\emph{Yale Economic Essays} 7, 45--98.
+\bibitem{freeman} R. Freeman, N. Shah and R. Vaish (2020).
+\href{https://www.cs.toronto.edu/~nisarg/papers/best_of_both.pdf}{Best of both worlds: Ex-ante and ex-post fairness in resource allocation}.
+\emph{ACM Economics and Computation}.
+\bibitem{binary} D. Halpern, A. D. Procaccia, A. Psomas and N. Shah (2020).
+\href{https://arxiv.org/abs/2007.06073}{Fair division with binary valuations: One rule to rule them all}.
+arXiv:2007.06073.
+\bibitem{li} Z. Li, S. Liu, X. Lu, B. Tao and Y. Tao (2024).
+\href{https://arxiv.org/abs/2401.01516}{A complete landscape for the price of envy-freeness}. \emph{AAMAS}.
+\bibitem{lipton} R. J. Lipton, E. Markakis, E. Mossel and A. Saberi (2004).
+\href{https://doi.org/10.1145/988772.988792}{On approximately fair allocations of indivisible goods}.
+\emph{ACM Electronic Commerce}, 125--131.
+\end{thebibliography}
+\endgroup
+\end{document}

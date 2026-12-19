@@ -1,0 +1,16 @@
+PASS | exact integers and fractions | seed 1701
+MNW maximizers: 28391
+allocations: 423512
+binary EFX without EFX0: 5112
+binary allocations: 14417
+common-ray profiles: 140
+covered EFX profiles: 8241
+draft runs: 42808
+elimination runs: 8876
+flat instances: 12
+profiles: 8776
+rotations: 1316
+spike instances: 36
+uncapped limit checks: 99
+Allocation totals exclude the separate flat and spike suites.
+Finite tests complement the proofs. No inference beyond the checked domains.
